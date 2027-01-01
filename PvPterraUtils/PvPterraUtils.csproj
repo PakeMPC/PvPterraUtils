@@ -20,15 +20,15 @@
 
   <ItemGroup>
     <Reference Include="OTAPI">
-      <HintPath>C:\Users\benit\Documents\Proyectos\TerrapapusPro2026\TshockTEST\bin\OTAPI.dll</HintPath>
+      <HintPath>..\..\..\TSHOCK-API\bin\OTAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="TerrariaServer">
-      <HintPath>C:\Users\benit\Documents\Proyectos\TerrapapusPro2026\TshockTEST\bin\TerrariaServer.dll</HintPath>
+      <HintPath>..\..\..\TSHOCK-API\bin\TerrariaServer.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="TShockAPI">
-      <HintPath>C:\Users\benit\Documents\Proyectos\TerrapapusPro2026\TshockTEST\ServerPlugins\TShockAPI.dll</HintPath>
+      <HintPath>..\..\..\TSHOCK-API\ServerPlugins\TShockAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

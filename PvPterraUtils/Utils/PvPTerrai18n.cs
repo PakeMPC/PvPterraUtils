@@ -1,122 +1,173 @@
-using System;
+Ôªøusing System;
 using System.Collections.Generic;
-using PvPterraUtils.Data;
 using TShockAPI;
 
-namespace PvPterraUtils.utils
+namespace PvPterraUtils.Utils
 {
+    /// <summary>
+    /// Textos del plugin, para los jugadores y para la consola, en espa√±ol, ingl√©s y portugu√©s de
+    /// Brasil. Cada texto tiene una clave en ingl√©s, con un prefijo seg√∫n su uso (Cmd_ para los
+    /// comandos, Reg_ para las arenas, Log_ para la consola...), y se pide con
+    /// <see cref="GetString"/>.
+    /// </summary>
+    /// <remarks>
+    /// Un texto nuevo se a√±ade en los tres idiomas, con la misma clave y en el mismo orden. Las
+    /// etiquetas del chat de Terraria, como [c/FFD700:texto] o [i/s5:73], no se pueden anidar: una
+    /// etiqueta se cierra en el primer ] que encuentra, salvo que vaya escapado (\]). Por eso los
+    /// textos que empiezan por [PvPterra] o llevan iconos de monedas no van dentro de una etiqueta
+    /// de color: se env√≠an con su color (SendMessage con r, g, b).
+    /// </remarks>
     public class PvPTerrai18n
     {
-        // Default Language
+        /// <summary>
+        /// Idioma activo: "es", "en" o "pt". Lo pone PvPTerraJson.LoadConfig con el
+        /// PvPdefaultLang de la configuraci√≥n, ya comprobado; hasta entonces vale "en".
+        /// </summary>
         public static string CurrentLang = "en";
 
+        /// <summary>
+        /// Los textos, por idioma: para cada c√≥digo de idioma, un diccionario de clave a texto.
+        /// Los c√≥digos de idioma no distinguen may√∫sculas ("ES" vale como "es"); las claves s√≠.
+        /// </summary>
+        /// <remarks>
+        /// Los tres idiomas tienen las mismas claves, en el mismo orden. Nota: una clave
+        /// repetida en un idioma hace fallar la inicializaci√≥n de la clase (el Add lanza
+        /// ArgumentException), y desde entonces cualquier uso de PvPTerrai18n lanza
+        /// TypeInitializationException: no sale ning√∫n texto del plugin.
+        /// </remarks>
         private static Dictionary<string, Dictionary<string, string>> _texts = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
         {
-            // ==========================================
-            // ESPA—OL (ES)
-            // ==========================================
+            // Espa√±ol, el idioma de reserva: GetString lo usa cuando el idioma activo no tiene la
+            // clave.
             { "es", new Dictionary<string, string>
                 {
                     { "PvP_EnterZone", "[c/FF0000:Entraste en la zona PvP: {0}. El modo es {1}.]" },
                     { "Cmd_NotInPvP", "Actualmente no te encuentras en ninguna zona PvP." },
                     { "Cmd_TeamSet", "Preferencia de equipo establecida a: {0}." },
-                    { "Cmd_TeamCleared", "Preferencia de equipo eliminada. Jugar·s en modo FFA." },
-                    { "Cmd_InvalidTeam", "Equipo no v·lido. Usa: red, blue, green, yellow, pink, spectator o none." },
+                    { "Cmd_TeamCleared", "Preferencia de equipo eliminada: al entrar se te asignar√° el equipo que toque." },
+                    { "Cmd_InvalidTeam", "Equipo no v√°lido. Usa: red, blue, green, yellow, pink, spectator o none." },
+                    { "PvP_NeedAccount", "[PvPterra] El PvP no est√° disponible sin cuenta. Reg√≠strate con /register e inicia sesi√≥n con /login." },
 
-                    // --- Mensajes del N˙cleo (Core) ---
-                    { "Log_LeaveCombat", "[PvPterra] {0} se desconectÛ en combate. Kill otorgada a {1}." },
-                    { "Core_FleeReward", "[PvPterra] {0} huyÛ del combate. °Has recibido la kill!" },
-                    { "Core_ReloadSuccess", "[PvPterra] ConfiguraciÛn JSON recargada correctamente desde el disco." },
-                    { "Core_TeamReassigned", "[PvPterra] Espacios insuficientes en el equipo {0}. Se te reasignÛ a {1}." },
+                    // --- Mensajes del N√∫cleo (Core) ---
+                    { "Log_LeaveCombat", "[PvPterra] {0} se desconect√≥ en combate. Kill otorgada a {1}." },
+                    { "Core_FleeReward", "[PvPterra] {0} huy√≥ del combate. ¬°Has recibido la kill!" },
+                    { "Core_FleeNotice", "[PvPterra] Te desconectaste en combate: la baja fue para {0}." },
+                    { "Core_ReloadSuccess", "[PvPterra] Configuraci√≥n JSON recargada correctamente desde el disco." },
+                    { "Core_ReloadFailed", "[PvPterra] No se ha podido recargar PvPterraConfig.json: {0}. Sigue en uso la configuraci√≥n anterior." },
+                    { "Core_TeamReassigned", "[PvPterra] Espacios insuficientes en el equipo {0}. Se te reasign√≥ a {1}." },
+                    { "Global_EnterArena", "[PvPterra] Entras en una arena: dejas el PvP Global mientras est√©s dentro." },
 
-                    //Racha de kills
-                    { "Streak_3", "°{0} hizo una triple kill!" },
-                    { "Streak_5", "°{0} ha hecho una penta kill!" },
-                    { "Streak_10", "°{0} es IMPARABLE! (10 muertes)" },
-                    { "Streak_15", "°{0} es DIVINO! (15 muertes)" },
-                    { "Streak_20", "°{0} es LEGENDARIO! (20 muertes)" },
-                    { "Streak_End", "°{0} ha terminado con la racha de {1}!" },
+                    // --- Rachas de bajas ---
+                    { "Streak_3", "¬°{0} hizo una triple kill!" },
+                    { "Streak_5", "¬°{0} ha hecho una penta kill!" },
+                    { "Streak_10", "¬°{0} es IMPARABLE! (10 muertes)" },
+                    { "Streak_15", "¬°{0} es DIVINO! (15 muertes)" },
+                    { "Streak_20", "¬°{0} es LEGENDARIO! (20 muertes)" },
+                    { "Streak_End", "¬°{0} ha terminado con la racha de {1}!" },
 
                     // --- Registros de Sistema (Consola) ---
-                    { "Log_ConfigNew", "[PvPterra] Generando nuevo config.json con todas las opciones..." },
-                    { "Log_ConfigLoadError", "[PvPterra] Error crÌtico al cargar JSON: {0}" },
+                    { "Log_ConfigNew", "[PvPterra] Generando un PvPterraConfig.json nuevo con todas las opciones..." },
+                    { "Log_ConfigLoadError", "[PvPterra] No se ha cargado PvPterraConfig.json: {0}. Sigue en uso la configuraci√≥n anterior (al arrancar, la de por defecto) y el archivo no se toca hasta que se lea bien." },
                     { "Log_ConfigSaveError", "[PvPterra] Error al guardar JSON: {0}" },
+                    { "Log_ConfigSaveBlocked", "[PvPterra] No se guarda PvPterraConfig.json: tiene un error y se sobrescribir√≠a. Corr√≠gelo y usa /reload; hasta entonces, los cambios solo est√°n en memoria." },
+                    { "Log_ConfigEmpty", "El archivo est√° vac√≠o o incompleto." },
+                    { "Log_ConfigMissingOptions", "[PvPterra] Opciones que no est√°n en PvPterraConfig.json (valen por defecto): {0}" },
+                    { "Log_ConfigInvalidMode", "[PvPterra] La arena '{0}' tiene un modo no v√°lido ('{1}'): se juega como FFA." },
+                    { "Log_ConfigInvalidReward", "[PvPterra] La recompensa de '{0}' no es v√°lida ('{1}'): se usa 'none'." },
+                    { "Log_ConfigInvalidLang", "[PvPterra] El idioma '{0}' no existe (es, en, pt): se usa el ingl√©s." },
+                    { "Log_ConfigInvalidValue", "[PvPterra] Valor no v√°lido en {0}: '{1}'. Se usa {2}." },
+                    { "Log_BackupSaveError", "[PvPterra] No se ha podido guardar la copia de estado de {0}: {1}" },
+                    { "Log_PendingChangesError", "[PvPterra] No se han podido leer o guardar los cambios pendientes de las arenas: {0}" },
+                    { "Log_BackupUnreadable", "[PvPterra] La copia de estado de {0} no se puede leer ({1}); se ha apartado como {2}." },
+                    { "Log_LoginRecoverError", "[PvPterra] Error al recuperar el inventario de {0} al iniciar sesi√≥n: {1}" },
+                    { "Log_DbError", "[PvPterra] Error en la base de datos del ranking: {0}" },
+                    { "Log_SchedulerError", "[PvPterra] Error en una acci√≥n diferida: {0}\n{1}" },
+                    { "Log_DeathEntry", "{0} mat√≥ a {1} en {2} (recompensa: {3})." },
+                    { "Log_FarmedKill", "no cuenta, misma pareja hace menos de 5 minutos" },
+                    { "Log_WriteError", "[PvPterra] No se ha podido escribir en pvpterra.log: {0}" },
 
                     // --- Mensajes de Combate y Bloqueos ---
-                    { "Combat_TeamLocked", "[PvPterra] Tu equipo est· bloqueado por las reglas de la arena. (Asignado: {0})" },
+                    { "Combat_TeamLocked", "[PvPterra] Tu equipo est√° bloqueado por las reglas de la arena. (Asignado: {0})" },
                     { "Combat_LoadoutLocked", "[PvPterra] No puedes cambiar de carga (Loadout) en la arena." },
-                    { "Combat_SlotLocked", "[PvPterra] Este slot est· bloqueado en la arena." },
-                    { "Combat_InventoryLocked", "[PvPterra] No puedes equipar objetos de tu inventario personal." },
-                    { "Combat_PvPLocked", "[PvPterra] No puedes desactivar el PvP mientras estÈs en la arena." },
-                    { "Combat_KillReward", "[PvPterra] °Has recibido {0} por derrotar a {1}!" },
+                    { "Combat_SlotLocked", "[PvPterra] Este slot est√° bloqueado en la arena." },
+                    { "Combat_StorageLocked", "[PvPterra] Con el kit de la arena no puedes usar huchas, cofres ni expositores." },
+                    { "Combat_PvPLocked", "[PvPterra] No puedes cambiar el PvP mientras est√©s en una arena o en el PvP Global." },
+                    { "Combat_KillReward", "[PvPterra] ¬°Has recibido {0} por derrotar a {1}!" },
+                    { "Combat_KillRewardExhausted", "[PvPterra] Demasiadas bajas en poco tiempo: esta no da dinero." },
                     { "Combat_DropLocked", "[PvPterra] Reglas de arena: No puedes arrojar objetos al suelo." },
-                    { "Combat_PickupLocked", "[PvPterra] Reglas de arena: El contrabando est· prohibido." },
+                    { "Combat_PickupLocked", "[PvPterra] Reglas de arena: El contrabando est√° prohibido." },
+                    { "Combat_CommandBlocked", "[PvPterra] No puedes usar /{0} mientras est√©s en el PvP." },
 
                     // --- Comandos de Usuario ---
-                    { "Cmd_Info_Error", "Error al leer la informaciÛn de la regiÛn actual." },
-                    { "Cmd_Info_Title", "--- InformaciÛn PvP: {0} ---" },
+                    { "Cmd_Info_Error", "Error al leer la informaci√≥n de la regi√≥n actual." },
+                    { "Cmd_Info_Title", "--- Informaci√≥n PvP: {0} ---" },
                     { "Cmd_Info_Mode", "Modo de Juego: {0}" },
                     { "Cmd_Info_Reward", "Recompensa por Kill / Costo de Entrada: {0}" },
                     { "Cmd_Info_Team", "Equipo Actual: {0}" },
                     { "Cmd_Info_TeamFFA", "Sin Equipo (FFA)" },
-                    { "Cmd_Info_InCombat", "°EST¡S EN COMBATE! ({0}s restantes)" },
-                    { "Cmd_Info_Attacker", "⁄ltimo agresor: {0}" },
-                    { "Cmd_Info_Safe", "Estado: Seguro (Puedes salir de la regiÛn sin penalizaciÛn)." },
-                    { "Cmd_Rank_Empty", "El ranking est· vacÌo. °Ve a derramar algo de sangre!" },
+                    { "Cmd_Info_InCombat", "¬°EST√ÅS EN COMBATE! ({0}s restantes)" },
+                    { "Cmd_Info_Attacker", "√öltimo agresor: {0}" },
+                    { "Cmd_Info_Safe", "Estado: Seguro (Puedes salir de la regi√≥n sin penalizaci√≥n)." },
+                    { "Cmd_Rank_Empty", "El ranking est√° vac√≠o. ¬°Ve a derramar algo de sangre!" },
                     { "Cmd_Rank_Global", "-- TOP 10 PvP GLOBAL --" },
                     { "Cmd_Rank_Region", "-- TOP 10 PvP ({0}) --" },
-                    { "Cmd_Team_Syntax", "Sintaxis incorrecta. Uso: /pvpteam [color/none/spectator]" },
+                    { "Cmd_Team_Syntax", "Sintaxis incorrecta. Uso: /pvpteam [color/none/spectator] [jugador?]" },
                     { "Cmd_Team_Options", "Opciones: red, blue, green, yellow, pink, none, spectator" },
+                    { "Cmd_TeamPrefNextEntry", "Se aplicar√° la pr√≥xima vez que entres en una arena o en el PvP Global." },
+                    { "Cmd_TeamTargetSet", "[PvPterra] Preferencia de equipo de {0}: {1}." },
+                    { "Cmd_TeamTargetNotFound", "No se encuentra al jugador '{0}'." },
+                    { "Cmd_TeamConsoleNeedsTarget", "Desde la consola, indica el jugador: /pvpteam [opci√≥n] [jugador]." },
+                    { "Cmd_TeamNoPermissionOther", "No tienes permiso para cambiar la preferencia de otro jugador (pvpterra.admin.team)." },
 
                     // --- Comandos de Admin ---
                     { "Cmd_Active_Syntax", "Uso: /pvpactive [t/f] [modo] [recompensa] [--ignoreteam / --forceteam]" },
                     { "Cmd_Active_Off", "[PvPterra] El PvP Global ha sido desactivado." },
-                    { "Cmd_Active_On", "[PvPterra] °PVP GLOBAL ACTIVADO!" },
+                    { "Cmd_Active_On", "[PvPterra] ¬°PVP GLOBAL ACTIVADO!" },
                     { "Cmd_Active_Status", "Modo: {0} | Recompensa: {1}" },
-                    { "Cmd_Active_Force", "[PvPterra] °Has sido forzado al combate global! Tu equipo es {0}." },
-                    { "Cmd_Reg_NotExists", "La regiÛn '{0}' no existe. CrÈala primero o usa /pvpregion define." },
-                    { "Cmd_Reg_Assign_Success", "[PvPterra] '{0}' asignada. Modo: {1} | Recompensa: {2}." },
-                    { "Cmd_Reg_Define_Success", "[PvPterra] Creada y definida. Modo: {0} | Recompensa: {1}." },
-                    { "Cmd_Reg_Remove_Success", "[PvPterra] Zona PvP removida de '{0}'. (La regiÛn fÌsica sigue intacta)." },
-                    { "Cmd_Reg_Remove_Error", "La regiÛn '{0}' no estaba asignada como zona PvP." },
-                    { "Cmd_Reg_Redefine_Success", "[PvPterra] RegiÛn '{0}' actualizada -> Modo: {1} | Recompensa: {2}." },
-                    { "Cmd_Reg_Redefine_Error", "La regiÛn '{0}' no es una zona PvP. Usa /pvpregion assign primero." },
-                    { "Cmd_Reg_Del_Success", "[PvPterra] RegiÛn fÌsica '{0}' DESTRUIDA del mapa y eliminada del PvP." },
-                    { "Cmd_Reg_Invalid", "Subcomando no reconocido. Escribe /pvpregion para ver la ayuda." },
+                    { "Cmd_Active_Force", "[PvPterra] ¬°Has sido forzado al combate global! Tu equipo es {0}." },
+                    { "Cmd_Active_AlreadyOn", "[PvPterra] El PvP Global ya est√° activo. Ap√°galo con /pvpactive f para cambiarlo." },
+                    { "Cmd_Active_AlreadyOff", "[PvPterra] El PvP Global no est√° activo." },
+                    { "Cmd_Active_FlagsConflict", "Usa solo una de las dos opciones: --forceteam o --ignoreteam." },
 
-                    // --- GestiÛn de Inventario y EconomÌa ---
+                    // --- Gesti√≥n de Inventario y Econom√≠a ---
                     { "Inv_StoneEquipped", "[PvPterra] Se te ha equipado una Piedra de Carga para bloquear el contrabando." },
-                    { "Inv_RecoverSuccess", "[PvPterra] °Tu inventario original ha sido recuperado de un respaldo tras el cierre del servidor!" },
-                    { "Inv_RestoreSuccess", "[PvPterra] Tu equipo y accesorios originales han sido restaurados." },
-                    { "Inv_RewardPending", "[c/FFD700:[PvPterra] °Tus ganancias ({0}) han sido aÒadidas a tu inventario!]" },
-                    { "Inv_RestockSuccess", "[c/00FF00:[PvPterra] °Tus suministros han sido reabastecidos!]" },
+                    { "Inv_RecoverSuccess", "[PvPterra] ¬°Tu inventario original ha sido recuperado de la copia de seguridad!" },
+                    { "Inv_RecoverFailed", "[PvPterra] Tu copia de seguridad no se ha podido leer. Avisa a un administrador." },
+                    { "Inv_RestoreSuccess", "[PvPterra] Se te ha devuelto tu inventario original." },
+                    { "Inv_RewardPending", "[PvPterra] ¬°Tus ganancias ({0}) han sido a√±adidas a tu inventario!" },
+                    { "Inv_EscrowRefunded", "[PvPterra] La partida no lleg√≥ a terminar: se te devuelve la entrada ({0})." },
+                    { "Inv_RestockSuccess", "[PvPterra] ¬°Tus suministros han sido reabastecidos!" },
 
-                    // --- Mensajes de RegiÛn y Estado de Partida ---
+                    // --- Mensajes de Regi√≥n y Estado de Partida ---
                     { "Reg_RespawnRestore", "[PvPterra] Has reaparecido. Tu inventario original ha sido restaurado." },
                     { "Reg_SpectatorEliminated", "[PvPterra] Has sido eliminado. Modo espectador activado (Usa la Scrying Orb)." },
-                    { "Reg_FleeKill", "[PvPterra] °Fuiste asesinado por intentar huir del combate!" },
+                    { "Reg_FleeKill", "[PvPterra] ¬°Fuiste asesinado por intentar huir del combate!" },
+                    { "Reg_GraceStart", "[PvPterra] Has salido de '{0}'. El PvP sigue {1} s: vuelve antes y sigues en la partida. Si entras en combate fuera y no vuelves, cuenta como huir." },
+                    { "Reg_GraceBack", "[PvPterra] Has vuelto a tiempo: sigues en la partida." },
                     { "Reg_LeaveRestore", "[PvPterra] Saliste de la zona PvP ({0}). Tu inventario ha sido restaurado." },
                     { "Reg_LeaveNoRestore", "[PvPterra] Saliste de la zona PvP ({0})." },
                     { "Reg_FFANeedFunds", "[PvPterra] Necesitas {0} para entrar al FFA." },
-                    { "Reg_FFAEnter", "[PvPterra] °Has entrado al combate FFA!" },
+                    { "Reg_FFAEnter", "[PvPterra] ¬°Has entrado al combate FFA!" },
                     { "Reg_WaitingPlayers", "[PvPterra] Esperando jugadores para {0} ({1}/{2})" },
+                    { "Reg_WaitingChange", "[PvPterra] La arena se va a reconfigurar en cuanto termine la partida en curso. Espera un momento." },
                     { "Reg_KickNoFunds", "[PvPterra] Fuiste expulsado de la sala por no tener los {0} requeridos." },
-                    { "Reg_MatchAbortedFunds", "[PvPterra] Un jugador no tenÌa fondos suficientes. Volviendo a la sala de espera..." },
-                    { "Reg_MatchStarted", "[PvPterra] °Cupos llenos ({0}/{0})! °La partida {1} ha comenzado!" },
-                    { "Reg_MatchEndWinner", "[c/FFD700:[PvPterra] °Batalla terminada! Ganadores: Equipo {0} ({1})]" },
-                    { "Reg_MatchEndTie", "[c/FFD700:[PvPterra] °La batalla ha terminado en Empate!]" },
+                    { "Reg_MatchAbortedFunds", "[PvPterra] Un jugador no ten√≠a fondos suficientes. Volviendo a la sala de espera..." },
+                    { "Reg_MatchStarted", "[PvPterra] ¬°Cupos llenos ({0}/{0})! ¬°La partida {1} ha comenzado!" },
+                    { "Reg_MatchEndWinner", "[PvPterra] ¬°Batalla terminada! Ganadores: Equipo {0} ({1})" },
+                    { "Reg_MatchEndTie", "[PvPterra] ¬°La batalla ha terminado en Empate!" },
                     { "Reg_ResetTimer", "[PvPterra] Activando sala de espera en 5 segundos..." },
-                    { "Reg_TeamRestored", "[PvPterra] °Tu equipo ha sido restaurado a la fuerza por la arena!" },
+                    { "Reg_TeamRestored", "[PvPterra] ¬°Tu equipo ha sido restaurado a la fuerza por la arena!" },
                     { "Reg_SpectatorInCourse", "[PvPterra] Hay una batalla en curso, entraste como espectador." },
                     { "Reg_SpectatorPref", "[PvPterra] Entraste en modo espectador (Preferencia guardada)." },
-                    { "Reg_TeamFull", "[PvPterra] No puedes entrar. El equipo {0} ya est· lleno o no participa." },
-                    { "Reg_ArenaFull", "[PvPterra] No puedes entrar. Todas las vacantes de combate para {0} est·n llenas." },
+                    { "Reg_TeamFull", "[PvPterra] No puedes entrar. El equipo {0} ya est√° lleno o no participa." },
+                    { "Reg_ArenaFull", "[PvPterra] No puedes entrar. Todas las vacantes de combate para {0} est√°n llenas." },
                     { "Reg_InternalError", "[PvPterra] Error interno al activar tu PvP. Revisa la consola." },
-                    { "Reg_StrictBuffs", "Los buffs de esta regiÛn son estrictos." },
-                    { "Log_BuffError", "[PvPterra] Error en EnforcePvPBuffs: {0}" },
-                    { "Log_EnterRegionError", "[PvPterra] ERROR CRÕTICO en EnterPvPRegion: {0}\n{1}" },
+                    { "Reg_StrictBuffs", "[PvPterra] Los buffs de esta arena son obligatorios: se te han vuelto a poner." },
+                    { "Reg_ChangeApplied", "[PvPterra] Se ha aplicado el cambio pendiente de la arena '{0}'." },
+                    { "Reg_ArenaClosed", "[PvPterra] '{0}' ha dejado de ser una arena." },
+                    { "Log_EnterRegionError", "[PvPterra] ERROR CR√çTICO en EnterPvPRegion: {0}\n{1}" },
 
-                    // --- Ayuda de Comandos de RegiÛn ---
+                    // --- Ayuda de Comandos de Regi√≥n ---
                     { "Cmd_Reg_Help_Exist", "Opciones para regiones existentes:" },
                     { "Cmd_Reg_Help_Assign", "/pvpregion assign [nombre] [modo] [recompensa?]" },
                     { "Cmd_Reg_Help_Remove", "/pvpregion remove [nombre]" },
@@ -126,49 +177,57 @@ namespace PvPterraUtils.utils
                     { "Cmd_Reg_Help_Define", "/pvpregion define [nombre] [modo] [recompensa?]" },
                     { "Cmd_Reg_Help_Delete", "/pvpregion delete [nombre]" },
 
-                    // --- Respuestas de Comandos de RegiÛn ---
+                    // --- Respuestas de Comandos de Regi√≥n ---
                     { "Cmd_Reg_Assign_Syntax", "Uso: /pvpregion assign [nombre] [modo] [recompensa?]" },
-                    { "Cmd_Reg_NotExist", "La regiÛn '{0}' no existe. CrÈala primero o usa /pvpregion define." },
+                    { "Cmd_Reg_NotExist", "La regi√≥n '{0}' no existe. Cr√©ala primero o usa /pvpregion define." },
                     { "Cmd_Reg_Assigned", "[PvPterra] '{0}' asignada. Modo: {1} | Recompensa: {2}." },
-
-                    { "Cmd_Reg_Define_Syntax", "Uso: /pvpregion define [nombre] [modo] [recompensa]" },
+                    { "Cmd_Reg_Updated", "[PvPterra] '{0}' ya era una arena: se cambian su modo ({1}) y su recompensa ({2}); el resto de su configuraci√≥n se mantiene." },
+                    { "Cmd_Reg_InvalidMode", "Modo no v√°lido: '{0}'. Usa FFA o de 2 a 5 equipos, como 2vs2 o 3vs3vs4." },
+                    { "Cmd_Reg_InvalidReward", "Recompensa no v√°lida: '{0}'. Usa none o una cantidad con su moneda: 50c, 20s, 5g o 1p." },
+                    { "Cmd_Reg_Deferred", "[PvPterra] La arena '{0}' tiene una partida en curso: el cambio se aplicar√° cuando termine." },
+                    { "Cmd_Reg_SaveFailed", "[PvPterra] El cambio est√° hecho, pero no se ha podido guardar en PvPterraConfig.json (mira la consola): se perder√° al reiniciar o con /reload." },
+                    { "Cmd_Reg_Define_Syntax", "Uso: /pvpregion define [nombre] [modo] [recompensa?]" },
                     { "Cmd_Reg_Defined", "[PvPterra] Creada y definida. Modo: {0} | Recompensa: {1}." },
-
                     { "Cmd_Reg_Remove_Syntax", "Uso: /pvpregion remove [nombre]" },
-                    { "Cmd_Reg_Removed", "[PvPterra] Zona PvP removida de '{0}'. (La regiÛn fÌsica sigue intacta)." },
-                    { "Cmd_Reg_NotAssigned", "La regiÛn '{0}' no estaba asignada como zona PvP." },
-
+                    { "Cmd_Reg_Removed", "[PvPterra] Zona PvP removida de '{0}'. (La regi√≥n f√≠sica sigue intacta)." },
+                    { "Cmd_Reg_NotAssigned", "La regi√≥n '{0}' no estaba asignada como zona PvP." },
                     { "Cmd_Reg_Redefine_Syntax", "Uso: /pvpregion redefine [nombre] [XvsX/FFA] [Recompensa]" },
                     { "Cmd_Reg_Redefine_Example", "Ejemplo: /pvpregion redefine Arena 2vs2 5g" },
-                    { "Cmd_Reg_Redefined", "[PvPterra] RegiÛn '{0}' actualizada -> Modo: {1} | Recompensa: {2}." },
-
+                    { "Cmd_Reg_Redefine_Error", "La regi√≥n '{0}' no es una zona PvP. Usa /pvpregion assign primero." },
+                    { "Cmd_Reg_Redefined", "[PvPterra] Regi√≥n '{0}' actualizada -> Modo: {1} | Recompensa: {2}." },
                     { "Cmd_Reg_Set_Syntax", "Uso: /pvpregion set [1/2]" },
-
                     { "Cmd_Reg_Delete_Syntax", "Uso: /pvpregion delete [nombre]" },
-                    { "Cmd_Reg_Deleted", "[PvPterra] RegiÛn fÌsica '{0}' DESTRUIDA del mapa y eliminada del PvP." },
-
+                    { "Cmd_Reg_NoRegionPermission", "Para borrar regiones necesitas tambi√©n el permiso tshock.admin.region." },
+                    { "Cmd_Reg_DeleteFailed", "[PvPterra] TShock no ha borrado la regi√≥n '{0}' (mira su mensaje): la arena no se ha tocado." },
+                    { "Cmd_Reg_Deleted", "[PvPterra] Regi√≥n f√≠sica '{0}' DESTRUIDA del mapa y eliminada del PvP." },
                     { "Cmd_Reg_Unknown", "Subcomando no reconocido. Escribe /pvpregion para ver la ayuda." },
+
+                    // --- Textos sueltos ---
+                    { "Misc_Nothing", "Nada" },
+                    { "Misc_GlobalPvP", "PvP Global" },
                 }
             },
 
-            // ==========================================
-            // ENGLISH (EN)
-            // ==========================================
+            // Ingl√©s: las mismas claves, en el mismo orden.
             { "en", new Dictionary<string, string>
                 {
                     { "PvP_EnterZone", "[c/FF0000:You entered the PvP zone: {0}. Mode is {1}.]" },
                     { "Cmd_NotInPvP", "You are not currently in any PvP zone." },
                     { "Cmd_TeamSet", "Team preference set to: {0}." },
-                    { "Cmd_TeamCleared", "Team preference cleared. You will play in FFA mode." },
+                    { "Cmd_TeamCleared", "Team preference cleared: you will be assigned a team when you enter." },
                     { "Cmd_InvalidTeam", "Invalid team. Use: red, blue, green, yellow, pink, spectator or none." },
+                    { "PvP_NeedAccount", "[PvPterra] PvP is not available without an account. Register with /register and log in with /login." },
 
-                    // --- Core Messages ---
+                    // --- Mensajes del N√∫cleo (Core) ---
                     { "Log_LeaveCombat", "[PvPterra] {0} disconnected during combat. Kill awarded to {1}." },
                     { "Core_FleeReward", "[PvPterra] {0} fled from combat. You received the kill!" },
+                    { "Core_FleeNotice", "[PvPterra] You disconnected during combat: the kill went to {0}." },
                     { "Core_ReloadSuccess", "[PvPterra] JSON configuration reloaded successfully from disk." },
+                    { "Core_ReloadFailed", "[PvPterra] PvPterraConfig.json could not be reloaded: {0}. The previous configuration is still in use." },
                     { "Core_TeamReassigned", "[PvPterra] Not enough slots in team {0}. You were reassigned to {1}." },
+                    { "Global_EnterArena", "[PvPterra] You entered an arena: you leave Global PvP while you are inside." },
 
-                    // Kill Streaks
+                    // --- Rachas de bajas ---
                     { "Streak_3", "{0} got a triple kill!" },
                     { "Streak_5", "{0} got a penta kill!" },
                     { "Streak_10", "{0} is UNSTOPPABLE! (10 kills)" },
@@ -176,22 +235,40 @@ namespace PvPterraUtils.utils
                     { "Streak_20", "{0} is LEGENDARY! (20 kills)" },
                     { "Streak_End", "{0} has ended {1}'s kill streak!" },
 
-                    // --- System Logs (Console) ---
-                    { "Log_ConfigNew", "[PvPterra] Generating new config.json with all options..." },
-                    { "Log_ConfigLoadError", "[PvPterra] Critical error loading JSON: {0}" },
+                    // --- Registros de Sistema (Consola) ---
+                    { "Log_ConfigNew", "[PvPterra] Generating a new PvPterraConfig.json with all options..." },
+                    { "Log_ConfigLoadError", "[PvPterra] PvPterraConfig.json was not loaded: {0}. The previous configuration is still in use (the default one at startup) and the file will not be touched until it loads correctly." },
                     { "Log_ConfigSaveError", "[PvPterra] Error saving JSON: {0}" },
+                    { "Log_ConfigSaveBlocked", "[PvPterra] PvPterraConfig.json is not saved: it has an error and would be overwritten. Fix it and use /reload; until then, changes are only kept in memory." },
+                    { "Log_ConfigEmpty", "The file is empty or incomplete." },
+                    { "Log_ConfigMissingOptions", "[PvPterra] Options missing from PvPterraConfig.json (using their default value): {0}" },
+                    { "Log_ConfigInvalidMode", "[PvPterra] Arena '{0}' has an invalid mode ('{1}'): it is played as FFA." },
+                    { "Log_ConfigInvalidReward", "[PvPterra] The reward of '{0}' is not valid ('{1}'): 'none' is used." },
+                    { "Log_ConfigInvalidLang", "[PvPterra] Language '{0}' does not exist (es, en, pt): English is used." },
+                    { "Log_ConfigInvalidValue", "[PvPterra] Invalid value in {0}: '{1}'. Using {2}." },
+                    { "Log_BackupSaveError", "[PvPterra] The state backup of {0} could not be saved: {1}" },
+                    { "Log_PendingChangesError", "[PvPterra] The pending arena changes could not be read or saved: {0}" },
+                    { "Log_BackupUnreadable", "[PvPterra] The state backup of {0} cannot be read ({1}); it was moved aside as {2}." },
+                    { "Log_LoginRecoverError", "[PvPterra] Error recovering the inventory of {0} on login: {1}" },
+                    { "Log_DbError", "[PvPterra] Ranking database error: {0}" },
+                    { "Log_SchedulerError", "[PvPterra] Error in a delayed action: {0}\n{1}" },
+                    { "Log_DeathEntry", "{0} killed {1} in {2} (reward: {3})." },
+                    { "Log_FarmedKill", "does not count, same pair less than 5 minutes ago" },
+                    { "Log_WriteError", "[PvPterra] Could not write to pvpterra.log: {0}" },
 
-                    // --- Combat and Block Messages ---
+                    // --- Mensajes de Combate y Bloqueos ---
                     { "Combat_TeamLocked", "[PvPterra] Your team is locked by arena rules. (Assigned: {0})" },
                     { "Combat_LoadoutLocked", "[PvPterra] You cannot change loadouts in the arena." },
                     { "Combat_SlotLocked", "[PvPterra] This slot is locked in the arena." },
-                    { "Combat_InventoryLocked", "[PvPterra] You cannot equip items from your personal inventory." },
-                    { "Combat_PvPLocked", "[PvPterra] You cannot disable PvP while in the arena." },
+                    { "Combat_StorageLocked", "[PvPterra] You can't use banks, chests or displays while you have the arena kit." },
+                    { "Combat_PvPLocked", "[PvPterra] You cannot change your PvP while in an arena or in Global PvP." },
                     { "Combat_KillReward", "[PvPterra] You received {0} for defeating {1}!" },
+                    { "Combat_KillRewardExhausted", "[PvPterra] Too many kills in a short time: this one gives no money." },
                     { "Combat_DropLocked", "[PvPterra] Arena rules: You cannot drop items on the ground." },
                     { "Combat_PickupLocked", "[PvPterra] Arena rules: Contraband is prohibited." },
+                    { "Combat_CommandBlocked", "[PvPterra] You cannot use /{0} while in PvP." },
 
-                    // --- User Commands ---
+                    // --- Comandos de Usuario ---
                     { "Cmd_Info_Error", "Error reading current region information." },
                     { "Cmd_Info_Title", "--- PvP Information: {0} ---" },
                     { "Cmd_Info_Mode", "Game Mode: {0}" },
@@ -204,46 +281,50 @@ namespace PvPterraUtils.utils
                     { "Cmd_Rank_Empty", "The ranking is empty. Go spill some blood!" },
                     { "Cmd_Rank_Global", "-- TOP 10 GLOBAL PvP --" },
                     { "Cmd_Rank_Region", "-- TOP 10 PvP ({0}) --" },
-                    { "Cmd_Team_Syntax", "Incorrect syntax. Usage: /pvpteam [color/none/spectator]" },
+                    { "Cmd_Team_Syntax", "Incorrect syntax. Usage: /pvpteam [color/none/spectator] [player?]" },
                     { "Cmd_Team_Options", "Options: red, blue, green, yellow, pink, none, spectator" },
+                    { "Cmd_TeamPrefNextEntry", "It will apply the next time you enter an arena or Global PvP." },
+                    { "Cmd_TeamTargetSet", "[PvPterra] Team preference of {0}: {1}." },
+                    { "Cmd_TeamTargetNotFound", "Player '{0}' not found." },
+                    { "Cmd_TeamConsoleNeedsTarget", "From the console, specify the player: /pvpteam [option] [player]." },
+                    { "Cmd_TeamNoPermissionOther", "You do not have permission to change another player's preference (pvpterra.admin.team)." },
 
-                    // --- Admin Commands ---
+                    // --- Comandos de Admin ---
                     { "Cmd_Active_Syntax", "Usage: /pvpactive [t/f] [mode] [reward] [--ignoreteam / --forceteam]" },
                     { "Cmd_Active_Off", "[PvPterra] Global PvP has been disabled." },
                     { "Cmd_Active_On", "[PvPterra] GLOBAL PVP ACTIVATED!" },
                     { "Cmd_Active_Status", "Mode: {0} | Reward: {1}" },
                     { "Cmd_Active_Force", "[PvPterra] You have been forced into global combat! Your team is {0}." },
-                    { "Cmd_Reg_NotExists", "Region '{0}' does not exist. Create it first or use /pvpregion define." },
-                    { "Cmd_Reg_Assign_Success", "[PvPterra] '{0}' assigned. Mode: {1} | Reward: {2}." },
-                    { "Cmd_Reg_Define_Success", "[PvPterra] Created and defined. Mode: {0} | Reward: {1}." },
-                    { "Cmd_Reg_Remove_Success", "[PvPterra] PvP zone removed from '{0}'. (Physical region remains intact)." },
-                    { "Cmd_Reg_Remove_Error", "Region '{0}' was not assigned as a PvP zone." },
-                    { "Cmd_Reg_Redefine_Success", "[PvPterra] Region '{0}' updated -> Mode: {1} | Reward: {2}." },
-                    { "Cmd_Reg_Redefine_Error", "Region '{0}' is not a PvP zone. Use /pvpregion assign first." },
-                    { "Cmd_Reg_Del_Success", "[PvPterra] Physical region '{0}' DESTROYED from the map and removed from PvP." },
-                    { "Cmd_Reg_Invalid", "Unrecognized subcommand. Type /pvpregion for help." },
+                    { "Cmd_Active_AlreadyOn", "[PvPterra] Global PvP is already active. Turn it off with /pvpactive f to change it." },
+                    { "Cmd_Active_AlreadyOff", "[PvPterra] Global PvP is not active." },
+                    { "Cmd_Active_FlagsConflict", "Use only one of the two options: --forceteam or --ignoreteam." },
 
-                    // --- Inventory and Economy Management ---
+                    // --- Gesti√≥n de Inventario y Econom√≠a ---
                     { "Inv_StoneEquipped", "[PvPterra] An Encumbering Stone has been equipped to block contraband." },
-                    { "Inv_RecoverSuccess", "[PvPterra] Your original inventory has been recovered from a backup after server shutdown!" },
-                    { "Inv_RestoreSuccess", "[PvPterra] Your original equipment and accessories have been restored." },
-                    { "Inv_RewardPending", "[c/FFD700:[PvPterra] Your earnings ({0}) have been added to your inventory!]" },
-                    { "Inv_RestockSuccess", "[c/00FF00:[PvPterra] Your supplies have been restocked!]" },
+                    { "Inv_RecoverSuccess", "[PvPterra] Your original inventory has been recovered from the backup!" },
+                    { "Inv_RecoverFailed", "[PvPterra] Your backup could not be read. Please tell an administrator." },
+                    { "Inv_RestoreSuccess", "[PvPterra] Your original inventory has been returned." },
+                    { "Inv_RewardPending", "[PvPterra] Your earnings ({0}) have been added to your inventory!" },
+                    { "Inv_EscrowRefunded", "[PvPterra] The match did not finish: your entry fee is returned ({0})." },
+                    { "Inv_RestockSuccess", "[PvPterra] Your supplies have been restocked!" },
 
-                    // --- Region and Match Status Messages ---
+                    // --- Mensajes de Regi√≥n y Estado de Partida ---
                     { "Reg_RespawnRestore", "[PvPterra] You have respawned. Your original inventory has been restored." },
                     { "Reg_SpectatorEliminated", "[PvPterra] You have been eliminated. Spectator mode activated (Use the Scrying Orb)." },
                     { "Reg_FleeKill", "[PvPterra] You were killed for trying to flee from combat!" },
+                    { "Reg_GraceStart", "[PvPterra] You left '{0}'. PvP stays on for {1} s: come back in time and you are still in the match. If you get into combat outside and don't come back, it counts as fleeing." },
+                    { "Reg_GraceBack", "[PvPterra] You came back in time: you are still in the match." },
                     { "Reg_LeaveRestore", "[PvPterra] You left the PvP zone ({0}). Your inventory has been restored." },
                     { "Reg_LeaveNoRestore", "[PvPterra] You left the PvP zone ({0})." },
                     { "Reg_FFANeedFunds", "[PvPterra] You need {0} to enter FFA." },
                     { "Reg_FFAEnter", "[PvPterra] You have entered FFA combat!" },
                     { "Reg_WaitingPlayers", "[PvPterra] Waiting for players for {0} ({1}/{2})" },
+                    { "Reg_WaitingChange", "[PvPterra] The arena will be reconfigured as soon as the current match ends. Please wait." },
                     { "Reg_KickNoFunds", "[PvPterra] You were kicked from the room for not having the required {0}." },
                     { "Reg_MatchAbortedFunds", "[PvPterra] A player did not have enough funds. Returning to the waiting room..." },
                     { "Reg_MatchStarted", "[PvPterra] Slots filled ({0}/{0})! The {1} match has started!" },
-                    { "Reg_MatchEndWinner", "[c/FFD700:[PvPterra] Battle finished! Winners: Team {0} ({1})]" },
-                    { "Reg_MatchEndTie", "[c/FFD700:[PvPterra] The battle ended in a Tie!]" },
+                    { "Reg_MatchEndWinner", "[PvPterra] Battle finished! Winners: Team {0} ({1})" },
+                    { "Reg_MatchEndTie", "[PvPterra] The battle ended in a Tie!" },
                     { "Reg_ResetTimer", "[PvPterra] Activating waiting room in 5 seconds..." },
                     { "Reg_TeamRestored", "[PvPterra] Your team has been forcibly restored by the arena!" },
                     { "Reg_SpectatorInCourse", "[PvPterra] There is a battle in progress, you entered as a spectator." },
@@ -251,11 +332,12 @@ namespace PvPterraUtils.utils
                     { "Reg_TeamFull", "[PvPterra] Cannot enter. Team {0} is full or not participating." },
                     { "Reg_ArenaFull", "[PvPterra] Cannot enter. All combat slots for {0} are full." },
                     { "Reg_InternalError", "[PvPterra] Internal error activating your PvP. Check the console." },
-                    { "Reg_StrictBuffs", "Buffs in this region are strict." },
-                    { "Log_BuffError", "[PvPterra] Error in EnforcePvPBuffs: {0}" },
+                    { "Reg_StrictBuffs", "[PvPterra] The buffs of this arena are mandatory: they have been applied again." },
+                    { "Reg_ChangeApplied", "[PvPterra] The pending change of arena '{0}' has been applied." },
+                    { "Reg_ArenaClosed", "[PvPterra] '{0}' is no longer an arena." },
                     { "Log_EnterRegionError", "[PvPterra] CRITICAL ERROR in EnterPvPRegion: {0}\n{1}" },
 
-                    // --- Region Command Help ---
+                    // --- Ayuda de Comandos de Regi√≥n ---
                     { "Cmd_Reg_Help_Exist", "Options for existing regions:" },
                     { "Cmd_Reg_Help_Assign", "/pvpregion assign [name] [mode] [reward?]" },
                     { "Cmd_Reg_Help_Remove", "/pvpregion remove [name]" },
@@ -265,186 +347,248 @@ namespace PvPterraUtils.utils
                     { "Cmd_Reg_Help_Define", "/pvpregion define [name] [mode] [reward?]" },
                     { "Cmd_Reg_Help_Delete", "/pvpregion delete [name]" },
 
-                    // --- Region Command Responses ---
+                    // --- Respuestas de Comandos de Regi√≥n ---
                     { "Cmd_Reg_Assign_Syntax", "Usage: /pvpregion assign [name] [mode] [reward?]" },
                     { "Cmd_Reg_NotExist", "The region '{0}' does not exist. Create it first or use /pvpregion define." },
                     { "Cmd_Reg_Assigned", "[PvPterra] '{0}' assigned. Mode: {1} | Reward: {2}." },
-
-                    { "Cmd_Reg_Define_Syntax", "Usage: /pvpregion define [name] [mode] [reward]" },
+                    { "Cmd_Reg_Updated", "[PvPterra] '{0}' was already an arena: its mode ({1}) and reward ({2}) are changed; the rest of its settings are kept." },
+                    { "Cmd_Reg_InvalidMode", "Invalid mode: '{0}'. Use FFA or 2 to 5 teams, like 2vs2 or 3vs3vs4." },
+                    { "Cmd_Reg_InvalidReward", "Invalid reward: '{0}'. Use none or an amount with its coin: 50c, 20s, 5g or 1p." },
+                    { "Cmd_Reg_Deferred", "[PvPterra] Arena '{0}' has a match in progress: the change will apply when it ends." },
+                    { "Cmd_Reg_SaveFailed", "[PvPterra] The change is done, but it could not be saved to PvPterraConfig.json (see the console): it will be lost on restart or with /reload." },
+                    { "Cmd_Reg_Define_Syntax", "Usage: /pvpregion define [name] [mode] [reward?]" },
                     { "Cmd_Reg_Defined", "[PvPterra] Created and defined. Mode: {0} | Reward: {1}." },
-
                     { "Cmd_Reg_Remove_Syntax", "Usage: /pvpregion remove [name]" },
                     { "Cmd_Reg_Removed", "[PvPterra] PvP zone removed from '{0}'. (The physical region remains intact)." },
                     { "Cmd_Reg_NotAssigned", "The region '{0}' was not assigned as a PvP zone." },
-
                     { "Cmd_Reg_Redefine_Syntax", "Usage: /pvpregion redefine [name] [XvsX/FFA] [Reward]" },
                     { "Cmd_Reg_Redefine_Example", "Example: /pvpregion redefine Arena 2vs2 5g" },
+                    { "Cmd_Reg_Redefine_Error", "Region '{0}' is not a PvP zone. Use /pvpregion assign first." },
                     { "Cmd_Reg_Redefined", "[PvPterra] Region '{0}' updated -> Mode: {1} | Reward: {2}." },
-
                     { "Cmd_Reg_Set_Syntax", "Usage: /pvpregion set [1/2]" },
-
                     { "Cmd_Reg_Delete_Syntax", "Usage: /pvpregion delete [name]" },
+                    { "Cmd_Reg_NoRegionPermission", "To delete regions you also need the tshock.admin.region permission." },
+                    { "Cmd_Reg_DeleteFailed", "[PvPterra] TShock did not delete region '{0}' (see its message): the arena was not touched." },
                     { "Cmd_Reg_Deleted", "[PvPterra] Physical region '{0}' DESTROYED from the map and removed from PvP." },
-
                     { "Cmd_Reg_Unknown", "Unrecognized subcommand. Type /pvpregion to see help." },
+
+                    // --- Textos sueltos ---
+                    { "Misc_Nothing", "Nothing" },
+                    { "Misc_GlobalPvP", "Global PvP" },
                 }
             },
 
-            // ==========================================
-            // PORTUGU S (PT)
-            // ==========================================
+            // Portugu√©s de Brasil: las mismas claves, en el mismo orden.
             { "pt", new Dictionary<string, string>
                 {
-                    { "PvP_EnterZone", "[c/FF0000:Entraste na zona PvP: {0}. O modo È {1}.]" },
-                    { "Cmd_NotInPvP", "Atualmente n„o te encontras em nenhuma zona PvP." },
-                    { "Cmd_TeamSet", "PreferÍncia de equipa definida para: {0}." },
-                    { "Cmd_TeamCleared", "PreferÍncia de equipa removida. Vais jogar no modo FFA." },
-                    { "Cmd_InvalidTeam", "Equipa inv·lida. Usa: red, blue, green, yellow, pink, spectator ou none." },
+                    { "PvP_EnterZone", "[c/FF0000:Voc√™ entrou na zona PvP: {0}. O modo √© {1}.]" },
+                    { "Cmd_NotInPvP", "Voc√™ n√£o est√° em nenhuma zona PvP no momento." },
+                    { "Cmd_TeamSet", "Prefer√™ncia de equipe definida para: {0}." },
+                    { "Cmd_TeamCleared", "Prefer√™ncia de equipe removida: ao entrar, voc√™ receber√° a equipe que couber." },
+                    { "Cmd_InvalidTeam", "Equipe inv√°lida. Use: red, blue, green, yellow, pink, spectator ou none." },
+                    { "PvP_NeedAccount", "[PvPterra] O PvP n√£o est√° dispon√≠vel sem conta. Registre-se com /register e entre com /login." },
 
-                    // --- Mensagens do N˙cleo (Core) ---
-                    { "Log_LeaveCombat", "[PvPterra] {0} desconectou-se em combate. Kill concedida a {1}." },
-                    { "Core_FleeReward", "[PvPterra] {0} fugiu do combate. Recebeste a kill!" },
-                    { "Core_ReloadSuccess", "[PvPterra] ConfiguraÁ„o JSON recarregada corretamente do disco." },
-                    { "Core_TeamReassigned", "[PvPterra] EspaÁos insuficientes na equipa {0}. Foste reatribuÌdo a {1}." },
+                    // --- Mensajes del N√∫cleo (Core) ---
+                    { "Log_LeaveCombat", "[PvPterra] {0} se desconectou em combate. Kill concedida a {1}." },
+                    { "Core_FleeReward", "[PvPterra] {0} fugiu do combate. Voc√™ recebeu a kill!" },
+                    { "Core_FleeNotice", "[PvPterra] Voc√™ se desconectou em combate: a kill foi para {0}." },
+                    { "Core_ReloadSuccess", "[PvPterra] Configura√ß√£o JSON recarregada do disco com sucesso." },
+                    { "Core_ReloadFailed", "[PvPterra] N√£o foi poss√≠vel recarregar o PvPterraConfig.json: {0}. A configura√ß√£o anterior continua em uso." },
+                    { "Core_TeamReassigned", "[PvPterra] N√£o h√° vagas suficientes na equipe {0}. Voc√™ foi realocado para {1}." },
+                    { "Global_EnterArena", "[PvPterra] Voc√™ entrou em uma arena: deixa o PvP Global enquanto estiver dentro." },
 
-                    // Racha de kills
-                    { "Streak_3", "°{0} fez uma triple kill!" },
-                    { "Streak_5", "°{0} fez uma penta kill!" },
-                    { "Streak_10", "°{0} È IMPAR¡VEL! (10 mortes)" },
-                    { "Streak_15", "°{0} È DIVINO! (15 mortes)" },
-                    { "Streak_20", "°{0} È LEND¡RIO! (20 mortes)" },
-                    { "Streak_End", "°{0} terminou com a racha de {1}!" },
+                    // --- Rachas de bajas ---
+                    { "Streak_3", "{0} fez uma triple kill!" },
+                    { "Streak_5", "{0} fez uma penta kill!" },
+                    { "Streak_10", "{0} est√° IMPAR√ÅVEL! (10 abates)" },
+                    { "Streak_15", "{0} √© DIVINO! (15 abates)" },
+                    { "Streak_20", "{0} √© LEND√ÅRIO! (20 abates)" },
+                    { "Streak_End", "{0} acabou com a sequ√™ncia de {1}!" },
 
-                    // --- Registos de Sistema (Consola) ---
-                    { "Log_ConfigNew", "[PvPterra] Gerando novo config.json com todas as opÁıes..." },
-                    { "Log_ConfigLoadError", "[PvPterra] Erro crÌtico ao carregar JSON: {0}" },
-                    { "Log_ConfigSaveError", "[PvPterra] Erro ao guardar JSON: {0}" },
+                    // --- Registros de Sistema (Consola) ---
+                    { "Log_ConfigNew", "[PvPterra] Gerando um novo PvPterraConfig.json com todas as op√ß√µes..." },
+                    { "Log_ConfigLoadError", "[PvPterra] O PvPterraConfig.json n√£o foi carregado: {0}. A configura√ß√£o anterior continua em uso (a padr√£o, ao iniciar) e o arquivo n√£o ser√° alterado at√© ser lido corretamente." },
+                    { "Log_ConfigSaveError", "[PvPterra] Erro ao salvar o JSON: {0}" },
+                    { "Log_ConfigSaveBlocked", "[PvPterra] O PvPterraConfig.json n√£o √© salvo: ele tem um erro e seria sobrescrito. Corrija-o e use /reload; at√© l√°, as altera√ß√µes ficam s√≥ na mem√≥ria." },
+                    { "Log_ConfigEmpty", "O arquivo est√° vazio ou incompleto." },
+                    { "Log_ConfigMissingOptions", "[PvPterra] Op√ß√µes que n√£o est√£o no PvPterraConfig.json (usam o valor padr√£o): {0}" },
+                    { "Log_ConfigInvalidMode", "[PvPterra] A arena '{0}' tem um modo inv√°lido ('{1}'): ser√° jogada como FFA." },
+                    { "Log_ConfigInvalidReward", "[PvPterra] A recompensa de '{0}' √© inv√°lida ('{1}'): ser√° usado 'none'." },
+                    { "Log_ConfigInvalidLang", "[PvPterra] O idioma '{0}' n√£o existe (es, en, pt): ser√° usado o ingl√™s." },
+                    { "Log_ConfigInvalidValue", "[PvPterra] Valor inv√°lido em {0}: '{1}'. Ser√° usado {2}." },
+                    { "Log_BackupSaveError", "[PvPterra] N√£o foi poss√≠vel salvar a c√≥pia de estado de {0}: {1}" },
+                    { "Log_PendingChangesError", "[PvPterra] N√£o foi poss√≠vel ler ou salvar as altera√ß√µes pendentes das arenas: {0}" },
+                    { "Log_BackupUnreadable", "[PvPterra] A c√≥pia de estado de {0} n√£o pode ser lida ({1}); ela foi separada como {2}." },
+                    { "Log_LoginRecoverError", "[PvPterra] Erro ao recuperar o invent√°rio de {0} ao entrar: {1}" },
+                    { "Log_DbError", "[PvPterra] Erro no banco de dados do ranking: {0}" },
+                    { "Log_SchedulerError", "[PvPterra] Erro em uma a√ß√£o adiada: {0}\n{1}" },
+                    { "Log_DeathEntry", "{0} matou {1} em {2} (recompensa: {3})." },
+                    { "Log_FarmedKill", "n√£o conta, mesma dupla h√° menos de 5 minutos" },
+                    { "Log_WriteError", "[PvPterra] N√£o foi poss√≠vel escrever no pvpterra.log: {0}" },
 
-                    // --- Mensagens de Combate e Bloqueios ---
-                    { "Combat_TeamLocked", "[PvPterra] A tua equipa est· bloqueada pelas regras da arena. (AtribuÌda: {0})" },
-                    { "Combat_LoadoutLocked", "[PvPterra] N„o podes mudar de carga (Loadout) na arena." },
-                    { "Combat_SlotLocked", "[PvPterra] Este slot est· bloqueado na arena." },
-                    { "Combat_InventoryLocked", "[PvPterra] N„o podes equipar itens do teu invent·rio pessoal." },
-                    { "Combat_PvPLocked", "[PvPterra] N„o podes desativar o PvP enquanto estiveres na arena." },
-                    { "Combat_KillReward", "[PvPterra] Recebeste {0} por derrotar {1}!" },
-                    { "Combat_DropLocked", "[PvPterra] Regras da arena: N„o podes deitar itens ao ch„o." },
-                    { "Combat_PickupLocked", "[PvPterra] Regras da arena: O contrabando È proibido." },
+                    // --- Mensajes de Combate y Bloqueos ---
+                    { "Combat_TeamLocked", "[PvPterra] Sua equipe est√° bloqueada pelas regras da arena. (Atribu√≠da: {0})" },
+                    { "Combat_LoadoutLocked", "[PvPterra] Voc√™ n√£o pode trocar de equipamento (Loadout) na arena." },
+                    { "Combat_SlotLocked", "[PvPterra] Este slot est√° bloqueado na arena." },
+                    { "Combat_StorageLocked", "[PvPterra] Com o kit da arena voc√™ n√£o pode usar cofrinhos, ba√∫s nem expositores." },
+                    { "Combat_PvPLocked", "[PvPterra] Voc√™ n√£o pode mudar o PvP enquanto estiver em uma arena ou no PvP Global." },
+                    { "Combat_KillReward", "[PvPterra] Voc√™ recebeu {0} por derrotar {1}!" },
+                    { "Combat_KillRewardExhausted", "[PvPterra] Kills demais em pouco tempo: esta n√£o d√° dinheiro." },
+                    { "Combat_DropLocked", "[PvPterra] Regras da arena: voc√™ n√£o pode jogar itens no ch√£o." },
+                    { "Combat_PickupLocked", "[PvPterra] Regras da arena: o contrabando √© proibido." },
+                    { "Combat_CommandBlocked", "[PvPterra] Voc√™ n√£o pode usar /{0} enquanto estiver no PvP." },
 
-                    // --- Comandos de Utilizador ---
-                    { "Cmd_Info_Error", "Erro ao ler a informaÁ„o da regi„o atual." },
-                    { "Cmd_Info_Title", "--- InformaÁ„o PvP: {0} ---" },
+                    // --- Comandos de Usuario ---
+                    { "Cmd_Info_Error", "Erro ao ler as informa√ß√µes da regi√£o atual." },
+                    { "Cmd_Info_Title", "--- Informa√ß√µes PvP: {0} ---" },
                     { "Cmd_Info_Mode", "Modo de Jogo: {0}" },
                     { "Cmd_Info_Reward", "Recompensa por Kill / Custo de Entrada: {0}" },
-                    { "Cmd_Info_Team", "Equipa Atual: {0}" },
-                    { "Cmd_Info_TeamFFA", "Sem Equipa (FFA)" },
-                    { "Cmd_Info_InCombat", "°EST¡S EM COMBATE! ({0}s restantes)" },
-                    { "Cmd_Info_Attacker", "⁄ltimo agressor: {0}" },
-                    { "Cmd_Info_Safe", "Estado: Seguro (Podes sair da regi„o sem penalizaÁ„o)." },
-                    { "Cmd_Rank_Empty", "O ranking est· vazio. Vai derramar algum sangue!" },
+                    { "Cmd_Info_Team", "Equipe Atual: {0}" },
+                    { "Cmd_Info_TeamFFA", "Sem Equipe (FFA)" },
+                    { "Cmd_Info_InCombat", "VOC√ä EST√Å EM COMBATE! ({0}s restantes)" },
+                    { "Cmd_Info_Attacker", "√öltimo agressor: {0}" },
+                    { "Cmd_Info_Safe", "Estado: Seguro (voc√™ pode sair da regi√£o sem penalidade)." },
+                    { "Cmd_Rank_Empty", "O ranking est√° vazio. V√° derramar um pouco de sangue!" },
                     { "Cmd_Rank_Global", "-- TOP 10 PvP GLOBAL --" },
                     { "Cmd_Rank_Region", "-- TOP 10 PvP ({0}) --" },
-                    { "Cmd_Team_Syntax", "Sintaxe incorreta. Uso: /pvpteam [color/none/spectator]" },
-                    { "Cmd_Team_Options", "OpÁıes: red, blue, green, yellow, pink, none, spectator" },
+                    { "Cmd_Team_Syntax", "Sintaxe incorreta. Uso: /pvpteam [cor/none/spectator] [jogador?]" },
+                    { "Cmd_Team_Options", "Op√ß√µes: red, blue, green, yellow, pink, none, spectator" },
+                    { "Cmd_TeamPrefNextEntry", "Ser√° aplicada na pr√≥xima vez que voc√™ entrar em uma arena ou no PvP Global." },
+                    { "Cmd_TeamTargetSet", "[PvPterra] Prefer√™ncia de equipe de {0}: {1}." },
+                    { "Cmd_TeamTargetNotFound", "Jogador '{0}' n√£o encontrado." },
+                    { "Cmd_TeamConsoleNeedsTarget", "No console, indique o jogador: /pvpteam [op√ß√£o] [jogador]." },
+                    { "Cmd_TeamNoPermissionOther", "Voc√™ n√£o tem permiss√£o para mudar a prefer√™ncia de outro jogador (pvpterra.admin.team)." },
 
                     // --- Comandos de Admin ---
                     { "Cmd_Active_Syntax", "Uso: /pvpactive [t/f] [modo] [recompensa] [--ignoreteam / --forceteam]" },
                     { "Cmd_Active_Off", "[PvPterra] O PvP Global foi desativado." },
-                    { "Cmd_Active_On", "[PvPterra] °PVP GLOBAL ATIVADO!" },
+                    { "Cmd_Active_On", "[PvPterra] PVP GLOBAL ATIVADO!" },
                     { "Cmd_Active_Status", "Modo: {0} | Recompensa: {1}" },
-                    { "Cmd_Active_Force", "[PvPterra] Foste forÁado ao combate global! A tua equipa È {0}." },
-                    { "Cmd_Reg_NotExists", "A regi„o '{0}' n„o existe. Cria-a primeiro ou usa /pvpregion define." },
-                    { "Cmd_Reg_Assign_Success", "[PvPterra] '{0}' atribuÌda. Modo: {1} | Recompensa: {2}." },
-                    { "Cmd_Reg_Define_Success", "[PvPterra] Criada e definida. Modo: {0} | Recompensa: {1}." },
-                    { "Cmd_Reg_Remove_Success", "[PvPterra] Zona PvP removida de '{0}'. (A regi„o fÌsica permanece intacta)." },
-                    { "Cmd_Reg_Remove_Error", "A regi„o '{0}' n„o estava atribuÌda como zona PvP." },
-                    { "Cmd_Reg_Redefine_Success", "[PvPterra] Regi„o '{0}' atualizada -> Modo: {1} | Recompensa: {2}." },
-                    { "Cmd_Reg_Redefine_Error", "A regi„o '{0}' n„o È uma zona PvP. Usa /pvpregion assign primeiro." },
-                    { "Cmd_Reg_Del_Success", "[PvPterra] Regi„o fÌsica '{0}' DESTRUÕDA do mapa e eliminada do PvP." },
-                    { "Cmd_Reg_Invalid", "Subcomando n„o reconhecido. Escreve /pvpregion para ajuda." },
+                    { "Cmd_Active_Force", "[PvPterra] Voc√™ foi colocado no combate global! Sua equipe √© {0}." },
+                    { "Cmd_Active_AlreadyOn", "[PvPterra] O PvP Global j√° est√° ativo. Desative-o com /pvpactive f para alter√°-lo." },
+                    { "Cmd_Active_AlreadyOff", "[PvPterra] O PvP Global n√£o est√° ativo." },
+                    { "Cmd_Active_FlagsConflict", "Use s√≥ uma das duas op√ß√µes: --forceteam ou --ignoreteam." },
 
-                    // --- Gest„o de Invent·rio e Economia ---
-                    { "Inv_StoneEquipped", "[PvPterra] Foi-te equipada uma Pedra de Carga para bloquear o contrabando." },
-                    { "Inv_RecoverSuccess", "[PvPterra] O teu invent·rio original foi recuperado de um backup apÛs o fecho do servidor!" },
-                    { "Inv_RestoreSuccess", "[PvPterra] O teu equipamento e acessÛrios originais foram restaurados." },
-                    { "Inv_RewardPending", "[c/FFD700:[PvPterra] Os teus ganhos ({0}) foram adicionados ao teu invent·rio!]" },
-                    { "Inv_RestockSuccess", "[c/00FF00:[PvPterra] Os teus mantimentos foram reabastecidos!]" },
+                    // --- Gesti√≥n de Inventario y Econom√≠a ---
+                    { "Inv_StoneEquipped", "[PvPterra] Uma Pedra de Carga (Encumbering Stone) foi colocada para bloquear o contrabando." },
+                    { "Inv_RecoverSuccess", "[PvPterra] Seu invent√°rio original foi recuperado da c√≥pia de seguran√ßa!" },
+                    { "Inv_RecoverFailed", "[PvPterra] N√£o foi poss√≠vel ler sua c√≥pia de seguran√ßa. Avise um administrador." },
+                    { "Inv_RestoreSuccess", "[PvPterra] Seu invent√°rio original foi devolvido." },
+                    { "Inv_RewardPending", "[PvPterra] Seus ganhos ({0}) foram adicionados ao seu invent√°rio!" },
+                    { "Inv_EscrowRefunded", "[PvPterra] A partida n√£o chegou ao fim: sua entrada foi devolvida ({0})." },
+                    { "Inv_RestockSuccess", "[PvPterra] Seus suprimentos foram reabastecidos!" },
 
-                    // --- Mensagens de Regi„o e Estado da Partida ---
-                    { "Reg_RespawnRestore", "[PvPterra] Reapareceste. O teu inventario original foi restaurado." },
-                    { "Reg_SpectatorEliminated", "[PvPterra] Foste eliminado. Modo espectador ativado (Usa a Scrying Orb)." },
-                    { "Reg_FleeKill", "[PvPterra] Foste morto por tentares fugir do combate!" },
-                    { "Reg_LeaveRestore", "[PvPterra] SaÌste da zona PvP ({0}). O teu invent·rio foi restaurado." },
-                    { "Reg_LeaveNoRestore", "[PvPterra] SaÌste da zona PvP ({0})." },
-                    { "Reg_FFANeedFunds", "[PvPterra] Precisas de {0} para entrar no FFA." },
-                    { "Reg_FFAEnter", "[PvPterra] Entraste no combate FFA!" },
-                    { "Reg_WaitingPlayers", "[PvPterra] Esperando jogadores para {0} ({1}/{2})" },
-                    { "Reg_KickNoFunds", "[PvPterra] Foste expulso da sala por n„o teres os {0} necess·rios." },
-                    { "Reg_MatchAbortedFunds", "[PvPterra] Um jogador n„o tinha fundos suficientes. Voltando para a sala de espera..." },
-                    { "Reg_MatchStarted", "[PvPterra] Vagas preenchidas ({0}/{0})! A partida {1} comeÁou!" },
-                    { "Reg_MatchEndWinner", "[c/FFD700:[PvPterra] Batalha terminada! Vencedores: Equipa {0} ({1})]" },
-                    { "Reg_MatchEndTie", "[c/FFD700:[PvPterra] A batalha terminou em Empate!]" },
-                    { "Reg_ResetTimer", "[PvPterra] Ativando sala de espera em 5 segundos..." },
-                    { "Reg_TeamRestored", "[PvPterra] A tua equipa foi restaurada ‡ forÁa pela arena!" },
-                    { "Reg_SpectatorInCourse", "[PvPterra] H· uma batalha em curso, entraste como espectador." },
-                    { "Reg_SpectatorPref", "[PvPterra] Entraste em modo espectador (PreferÍncia guardada)." },
-                    { "Reg_TeamFull", "[PvPterra] N„o podes entrar. A equipa {0} est· cheia ou n„o participa." },
-                    { "Reg_ArenaFull", "[PvPterra] N„o podes entrar. Todas as vagas de combate para {0} est„o preenchidas." },
-                    { "Reg_InternalError", "[PvPterra] Erro interno ao ativar o teu PvP. Verifica a consola." },
-                    { "Reg_StrictBuffs", "Os buffs desta regi„o s„o rigorosos." },
-                    { "Log_BuffError", "[PvPterra] Erro em EnforcePvPBuffs: {0}" },
-                    { "Log_EnterRegionError", "[PvPterra] ERRO CRÕTICO em EnterPvPRegion: {0}\n{1}" },
+                    // --- Mensajes de Regi√≥n y Estado de Partida ---
+                    { "Reg_RespawnRestore", "[PvPterra] Voc√™ reapareceu. Seu invent√°rio original foi restaurado." },
+                    { "Reg_SpectatorEliminated", "[PvPterra] Voc√™ foi eliminado. Modo espectador ativado (use a Scrying Orb)." },
+                    { "Reg_FleeKill", "[PvPterra] Voc√™ foi morto por tentar fugir do combate!" },
+                    { "Reg_GraceStart", "[PvPterra] Voc√™ saiu de '{0}'. O PvP continua por {1} s: volte antes e voc√™ segue na partida. Se entrar em combate fora e n√£o voltar, conta como fuga." },
+                    { "Reg_GraceBack", "[PvPterra] Voc√™ voltou a tempo: continua na partida." },
+                    { "Reg_LeaveRestore", "[PvPterra] Voc√™ saiu da zona PvP ({0}). Seu invent√°rio foi restaurado." },
+                    { "Reg_LeaveNoRestore", "[PvPterra] Voc√™ saiu da zona PvP ({0})." },
+                    { "Reg_FFANeedFunds", "[PvPterra] Voc√™ precisa de {0} para entrar no FFA." },
+                    { "Reg_FFAEnter", "[PvPterra] Voc√™ entrou no combate FFA!" },
+                    { "Reg_WaitingPlayers", "[PvPterra] Aguardando jogadores para {0} ({1}/{2})" },
+                    { "Reg_WaitingChange", "[PvPterra] A arena ser√° reconfigurada assim que a partida em andamento terminar. Aguarde." },
+                    { "Reg_KickNoFunds", "[PvPterra] Voc√™ foi expulso da sala por n√£o ter os {0} necess√°rios." },
+                    { "Reg_MatchAbortedFunds", "[PvPterra] Um jogador n√£o tinha fundos suficientes. Voltando para a sala de espera..." },
+                    { "Reg_MatchStarted", "[PvPterra] Vagas preenchidas ({0}/{0})! A partida {1} come√ßou!" },
+                    { "Reg_MatchEndWinner", "[PvPterra] Batalha encerrada! Vencedores: Equipe {0} ({1})" },
+                    { "Reg_MatchEndTie", "[PvPterra] A batalha terminou empatada!" },
+                    { "Reg_ResetTimer", "[PvPterra] Reativando a sala de espera em 5 segundos..." },
+                    { "Reg_TeamRestored", "[PvPterra] Sua equipe foi restaurada √† for√ßa pela arena!" },
+                    { "Reg_SpectatorInCourse", "[PvPterra] H√° uma batalha em andamento; voc√™ entrou como espectador." },
+                    { "Reg_SpectatorPref", "[PvPterra] Voc√™ entrou no modo espectador (prefer√™ncia salva)." },
+                    { "Reg_TeamFull", "[PvPterra] Voc√™ n√£o pode entrar. A equipe {0} est√° cheia ou n√£o participa." },
+                    { "Reg_ArenaFull", "[PvPterra] Voc√™ n√£o pode entrar. Todas as vagas de combate para {0} est√£o preenchidas." },
+                    { "Reg_InternalError", "[PvPterra] Erro interno ao ativar seu PvP. Verifique o console." },
+                    { "Reg_StrictBuffs", "[PvPterra] Os buffs desta arena s√£o obrigat√≥rios: eles foram aplicados de novo." },
+                    { "Reg_ChangeApplied", "[PvPterra] A altera√ß√£o pendente da arena '{0}' foi aplicada." },
+                    { "Reg_ArenaClosed", "[PvPterra] '{0}' deixou de ser uma arena." },
+                    { "Log_EnterRegionError", "[PvPterra] ERRO CR√çTICO em EnterPvPRegion: {0}\n{1}" },
 
-                    // --- Ajuda de Comandos de Regi„o ---
-                    { "Cmd_Reg_Help_Exist", "OpÁıes para regiıes existentes:" },
+                    // --- Ayuda de Comandos de Regi√≥n ---
+                    { "Cmd_Reg_Help_Exist", "Op√ß√µes para regi√µes existentes:" },
                     { "Cmd_Reg_Help_Assign", "/pvpregion assign [nome] [modo] [recompensa?]" },
                     { "Cmd_Reg_Help_Remove", "/pvpregion remove [nome]" },
                     { "Cmd_Reg_Help_Redefine", "/pvpregion redefine [nome] [modo] [recompensa]" },
-                    { "Cmd_Reg_Help_New", "OpÁıes para criar regiıes do zero:" },
+                    { "Cmd_Reg_Help_New", "Op√ß√µes para criar regi√µes do zero:" },
                     { "Cmd_Reg_Help_Set", "/pvpregion set [1/2]" },
                     { "Cmd_Reg_Help_Define", "/pvpregion define [nome] [modo] [recompensa?]" },
                     { "Cmd_Reg_Help_Delete", "/pvpregion delete [nome]" },
 
-                    // --- Respostas de Comandos de Regi„o ---
+                    // --- Respuestas de Comandos de Regi√≥n ---
                     { "Cmd_Reg_Assign_Syntax", "Uso: /pvpregion assign [nome] [modo] [recompensa?]" },
-                    { "Cmd_Reg_NotExist", "A regi„o '{0}' n„o existe. Crie-a primeiro ou use /pvpregion define." },
-                    { "Cmd_Reg_Assigned", "[PvPterra] '{0}' atribuÌda. Modo: {1} | Recompensa: {2}." },
-
-                    { "Cmd_Reg_Define_Syntax", "Uso: /pvpregion define [nome] [modo] [recompensa]" },
+                    { "Cmd_Reg_NotExist", "A regi√£o '{0}' n√£o existe. Crie-a primeiro ou use /pvpregion define." },
+                    { "Cmd_Reg_Assigned", "[PvPterra] '{0}' atribu√≠da. Modo: {1} | Recompensa: {2}." },
+                    { "Cmd_Reg_Updated", "[PvPterra] '{0}' j√° era uma arena: seu modo ({1}) e sua recompensa ({2}) foram alterados; o resto da configura√ß√£o foi mantido." },
+                    { "Cmd_Reg_InvalidMode", "Modo inv√°lido: '{0}'. Use FFA ou de 2 a 5 equipes, como 2vs2 ou 3vs3vs4." },
+                    { "Cmd_Reg_InvalidReward", "Recompensa inv√°lida: '{0}'. Use none ou uma quantia com sua moeda: 50c, 20s, 5g ou 1p." },
+                    { "Cmd_Reg_Deferred", "[PvPterra] A arena '{0}' tem uma partida em andamento: a altera√ß√£o ser√° aplicada quando ela terminar." },
+                    { "Cmd_Reg_SaveFailed", "[PvPterra] A altera√ß√£o foi feita, mas n√£o foi poss√≠vel salv√°-la no PvPterraConfig.json (veja o console): ela ser√° perdida ao reiniciar ou com /reload." },
+                    { "Cmd_Reg_Define_Syntax", "Uso: /pvpregion define [nome] [modo] [recompensa?]" },
                     { "Cmd_Reg_Defined", "[PvPterra] Criada e definida. Modo: {0} | Recompensa: {1}." },
-
                     { "Cmd_Reg_Remove_Syntax", "Uso: /pvpregion remove [nome]" },
-                    { "Cmd_Reg_Removed", "[PvPterra] Zona PvP removida de '{0}'. (A regi„o fÌsica permanece intacta)." },
-                    { "Cmd_Reg_NotAssigned", "A regi„o '{0}' n„o estava atribuÌda como zona PvP." },
-
+                    { "Cmd_Reg_Removed", "[PvPterra] Zona PvP removida de '{0}'. (A regi√£o f√≠sica permanece intacta)." },
+                    { "Cmd_Reg_NotAssigned", "A regi√£o '{0}' n√£o estava atribu√≠da como zona PvP." },
                     { "Cmd_Reg_Redefine_Syntax", "Uso: /pvpregion redefine [nome] [XvsX/FFA] [Recompensa]" },
                     { "Cmd_Reg_Redefine_Example", "Exemplo: /pvpregion redefine Arena 2vs2 5g" },
-                    { "Cmd_Reg_Redefined", "[PvPterra] Regi„o '{0}' atualizada -> Modo: {1} | Recompensa: {2}." },
-
+                    { "Cmd_Reg_Redefine_Error", "A regi√£o '{0}' n√£o √© uma zona PvP. Use /pvpregion assign primeiro." },
+                    { "Cmd_Reg_Redefined", "[PvPterra] Regi√£o '{0}' atualizada -> Modo: {1} | Recompensa: {2}." },
                     { "Cmd_Reg_Set_Syntax", "Uso: /pvpregion set [1/2]" },
-
                     { "Cmd_Reg_Delete_Syntax", "Uso: /pvpregion delete [nome]" },
-                    { "Cmd_Reg_Deleted", "[PvPterra] Regi„o fÌsica '{0}' DESTRUÕDA do mapa e removida do PvP." },
+                    { "Cmd_Reg_NoRegionPermission", "Para apagar regi√µes voc√™ tamb√©m precisa da permiss√£o tshock.admin.region." },
+                    { "Cmd_Reg_DeleteFailed", "[PvPterra] O TShock n√£o apagou a regi√£o '{0}' (veja a mensagem dele): a arena n√£o foi alterada." },
+                    { "Cmd_Reg_Deleted", "[PvPterra] Regi√£o f√≠sica '{0}' DESTRU√çDA do mapa e removida do PvP." },
+                    { "Cmd_Reg_Unknown", "Subcomando n√£o reconhecido. Digite /pvpregion para ver a ajuda." },
 
-                    { "Cmd_Reg_Unknown", "Subcomando n„o reconhecido. Digite /pvpregion para ver a ajuda." },
+                    // --- Textos sueltos ---
+                    { "Misc_Nothing", "Nada" },
+                    { "Misc_GlobalPvP", "PvP Global" },
                 }
             }
         };
 
+        /// <summary>
+        /// Si hay textos para un idioma.
+        /// </summary>
+        /// <param name="lang">C√≥digo de idioma, sin distinguir may√∫sculas.</param>
+        /// <returns><c>true</c> para "es", "en" y "pt".</returns>
+        public static bool HasLanguage(string lang)
+        {
+            return lang != null && _texts.ContainsKey(lang);
+        }
+
+        /// <summary>
+        /// Devuelve el texto de una clave en el idioma activo, con los argumentos puestos en sus
+        /// marcadores ({0}, {1}...) mediante string.Format.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Si el idioma activo no tiene la clave, usa la espa√±ola. Si tampoco est√° en espa√±ol, lo
+        /// avisa en la consola y devuelve la clave entre corchetes ("[Clave]").
+        /// </para>
+        /// <para>
+        /// Sin argumentos, el texto sale tal cual, con los marcadores sin rellenar. Con argumentos,
+        /// tienen que llegar para todos los marcadores del texto: si faltan, string.Format lanza
+        /// FormatException.
+        /// </para>
+        /// </remarks>
+        /// <param name="key">Clave del texto, tal cual (distingue may√∫sculas).</param>
+        /// <param name="args">Valores para los marcadores, en orden.</param>
+        /// <returns>El texto traducido, o la clave entre corchetes si no existe.</returns>
         public static string GetString(string key, params object[] args)
         {
-            if (_texts.ContainsKey(CurrentLang) && _texts[CurrentLang].ContainsKey(key))
+            // 1. En el idioma activo; si no, en espa√±ol.
+            if ((_texts.TryGetValue(CurrentLang ?? "en", out var texts) && texts.TryGetValue(key, out string text))
+                || _texts["es"].TryGetValue(key, out text))
             {
-                string text = _texts[CurrentLang][key];
                 return args.Length > 0 ? string.Format(text, args) : text;
             }
 
-            if (_texts["en"].ContainsKey(key))
-
-            {
-                string text = _texts["es"][key];
-                return args.Length > 0 ? string.Format(text, args) : text;
-            }
-
+            // 2. Tampoco est√° en espa√±ol: aviso en la consola, que no pasa por el i18n (es el
+            // propio GetString el que falla), y la clave entre corchetes, para que se vea d√≥nde
+            // falta.
             TShock.Log.ConsoleError($"[PvPterraUtils] Missing translation key: {key}");
             return $"[{key}]";
         }

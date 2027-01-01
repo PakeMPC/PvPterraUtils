@@ -1,0 +1,12 @@
+# Carpetas del IDE y de la compilación
+.vs/
+.idea/
+PvPterraUtils/obj/
+PvPterraUtils/bin/
+
+# Salida de la compilación en Debug (la DLL y sus dependencias)
+Documents/Tools/
+
+# Archivos de usuario de Visual Studio
+*.user
+*.suo
